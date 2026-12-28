@@ -7,6 +7,11 @@ token = ""
 # Can also be set via BOT_OWNERS environment variable
 owners = []
 
+[aiogram]
+# Build Telegram types on first use instead of all at startup.
+# Saves 60-340 MB of RAM, depending on aiogram and pydantic versions.
+lazy_types = true
+
 [logs]
 # Show date and time in logs
 show_datetime = true

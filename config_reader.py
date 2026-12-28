@@ -60,6 +60,11 @@ class ThrottlingConfig(BaseModel):
     max_users: int = 10000  # max users to track
 
 
+class AiogramConfig(BaseModel):
+    """aiogram library configuration."""
+    lazy_types: bool = True  # build types on first use, see lazy_aiogram.py
+
+
 class Config(BaseModel):
     """Root configuration model."""
     bot: BotConfig

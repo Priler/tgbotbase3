@@ -12,11 +12,13 @@ A production-ready Telegram bot template using **aiogram 3.x** with modern Pytho
 - **Type hints** - Full type annotations throughout
 - **Docker support** - Ready for containerized deployment
 - **Database templates** - Abstract repository pattern with SQLite example
+- **Low memory use** - aiogram types are built on first use, not all at import
 
 ## Project Structure
 
 ```
 ├── bot.py              # Entry point
+├── lazy_aiogram.py     # Cuts aiogram's memory use, see below
 ├── config_reader.py    # Configuration handling
 ├── config.toml         # Configuration file
 ├── fluent_loader.py    # Localization loader
@@ -117,6 +119,9 @@ docker-compose down
 token = ""
 owners = []
 
+[aiogram]
+lazy_types = true  # build types on first use, saves RAM
+
 [logs]
 show_datetime = true
 datetime_format = "%Y-%m-%d %H:%M:%S"
@@ -127,6 +132,19 @@ renderer = "console"  # or "json"
 default_locale = "en"
 fallback_locale = "en"
 ```
+
+## Memory Usage
+
+While it is imported, aiogram builds a pydantic validator for every Telegram type, even those your bot never uses. `lazy_aiogram.py` postpones each one until its first use. Memory after the import, one update and one API response (measured on Windows):
+
+| aiogram | pydantic | Without | With |
+|---------|----------|---------|------|
+| 3.31 | 2.8 | 396 MB | 56 MB |
+| 3.34 | 2.14 | 141 MB | 43 MB |
+
+- Keep `import lazy_aiogram` at the top of `bot.py`, above every aiogram import.
+- It relies on aiogram and pydantic internals. If a future version breaks it, it shows a warning and builds everything as usual.
+- To turn it off, set `lazy_types = false` under `[aiogram]` in `config.toml`.
 
 ## Adding New Features
 

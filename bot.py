@@ -1,3 +1,6 @@
+import lazy_aiogram  # noqa: F401  must stay above every aiogram import
+
+# isort: split
 import asyncio
 import signal
 from typing import Optional
